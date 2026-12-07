@@ -61,7 +61,7 @@
             background: #060a12;
         }
 
-        /* Fallback canvas ketika CDN MapLibre atau tile peta tidak tersedia */
+        /* Fallback canvas ketika CDN MapLibre, WebGL, atau tile peta terhambat */
         #fallbackCanvas {
             position: absolute;
             inset: 0;
@@ -137,8 +137,8 @@
             padding: 0 !important;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85) !important;
             font-family: 'Inter', sans-serif !important;
-            min-width: 250px;
-            max-width: 320px;
+            min-width: 260px;
+            max-width: 330px;
         }
         .maplibregl-popup-close-button {
             color: #94a3b8 !important;
@@ -182,21 +182,22 @@
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
 
-    <!-- Input file foto lokasi tempat penting -->
+    <!-- Input file foto lokasi tempat penting & impor JSON kalibrasi -->
     <input type="file" id="inputPlacePhotoFile" accept="image/*" class="hidden">
+    <input type="file" id="inputCoordJsonFile" accept="application/json,.json" class="hidden">
 
     <!-- Kanvas Peta 3D Utama -->
     <div id="map"></div>
     <canvas id="fallbackCanvas"></canvas>
 
     <!-- Header Ringkas Kiri Atas (Polos Gelap Modern, Tanpa Logo/Foto Latar) -->
-    <header class="fixed top-4 left-4 z-20 w-[calc(100vw-2rem)] sm:w-[310px] glass rounded-2xl p-3 flex items-center justify-between gap-2.5">
+    <header class="fixed top-4 left-4 z-20 w-[calc(100vw-2rem)] sm:w-[320px] glass rounded-2xl p-3 flex items-center justify-between gap-2.5">
         <div class="min-w-0">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
                 <h1 class="text-sm font-bold text-white truncate">WebGIS 3D Klaten Selatan</h1>
             </div>
-            <p class="text-[11px] text-slate-400 truncate mt-0.5 pl-4.5">12 Desa/Kelurahan &bull; Rumah Warga &amp; Layanan 3D</p>
+            <p class="text-[11px] text-slate-400 truncate mt-0.5 pl-4">12 Desa/Kel &bull; Bangunan 3D &bull; Sinkron Google Maps</p>
         </div>
 
         <div class="flex items-center gap-1 shrink-0">
@@ -213,15 +214,15 @@
     <div class="fixed top-4 right-4 z-20 flex items-center gap-1 glass rounded-2xl p-1.5">
         <button id="tabNeedsBtn" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Kebutuhan Warga</span>
+            <span class="hidden sm:inline">Tempat Penting</span>
         </button>
         <button id="tabLayerBtn" type="button" class="px-2.5 py-2 rounded-xl hover:bg-surface-800 text-slate-300 border border-transparent text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-300"></i>
             <span class="hidden sm:inline">Layer &amp; Hak</span>
         </button>
         <button id="tabInspectorBtn" type="button" class="px-2.5 py-2 rounded-xl hover:bg-surface-800 text-slate-300 border border-transparent text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-amber-300"></i>
-            <span class="hidden md:inline">Wilayah &amp; Titik</span>
+            <i data-lucide="crosshair" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span class="hidden md:inline">Kalibrasi &amp; Desa</span>
         </button>
         <button id="tabView3DBtn" type="button" class="px-2.5 py-2 rounded-xl hover:bg-surface-800 text-slate-300 border border-transparent text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-purple-300"></i>
@@ -233,9 +234,9 @@
     </div>
 
     <!-- Panel Drawer Kanan -->
-    <aside id="rightDrawer" class="fixed top-16 right-4 z-20 w-[calc(100vw-2rem)] sm:w-[385px] max-h-[calc(100vh-8.5rem)] glass rounded-2xl flex flex-col overflow-hidden transition-all duration-200">
+    <aside id="rightDrawer" class="fixed top-16 right-4 z-20 w-[calc(100vw-2rem)] sm:w-[395px] max-h-[calc(100vh-8.5rem)] glass rounded-2xl flex flex-col overflow-hidden transition-all duration-200">
 
-        <!-- TAB 0: KEBUTUHAN WARGA (TEMPAT PENTING 3D + FOTO LOKASI + STATUS HAK) -->
+        <!-- TAB 0: TEMPAT PENTING 3D + FOTO LOKASI + LINK GOOGLE MAPS + STATUS HAK -->
         <div id="viewNeeds" class="flex flex-col min-h-0 flex-1 overflow-y-auto scroll-thin p-3.5 space-y-3">
             <div class="flex items-center justify-between px-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Tempat Penting 3D</span>
@@ -254,19 +255,19 @@
             </div>
 
             <!-- Daftar Tempat Penting -->
-            <div id="needsList" class="space-y-1.5 max-h-44 overflow-y-auto scroll-thin pr-0.5"></div>
+            <div id="needsList" class="space-y-1.5 max-h-40 overflow-y-auto scroll-thin pr-0.5"></div>
 
-            <!-- Detail & Foto Lokasi Terpilih -->
+            <!-- Detail, Foto Lokasi & Sinkronisasi Google Maps -->
             <div class="p-3 rounded-2xl bg-surface-950/90 border border-slate-800 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                         <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                        Detail &amp; Foto Lokasi
+                        Detail, Foto &amp; Google Maps
                     </span>
                     <span id="needDetailBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Pilih Lokasi</span>
                 </div>
                 <div id="needDetailBox" class="text-xs text-slate-400 leading-relaxed">
-                    Klik salah satu tempat penting di atas atau klik bangunan 3D di peta untuk melihat alamat, jam layanan, dan mengelola foto lokasi.
+                    Klik salah satu tempat penting di atas atau klik bangunan 3D di peta untuk melihat koordinat sinkron, tautan Google Maps, serta mengelola foto lokasi.
                 </div>
             </div>
 
@@ -282,14 +283,14 @@
                     <button type="button" data-hak-filter="HGB" class="hak-filter-btn py-1 px-1.5 rounded-lg bg-surface-900 border border-slate-700 text-sky-300 hover:border-sky-400/50 text-[10px] font-semibold cursor-pointer">HGB</button>
                     <button type="button" data-hak-filter="HGU" class="hak-filter-btn py-1 px-1.5 rounded-lg bg-surface-900 border border-slate-700 text-amber-300 hover:border-amber-400/50 text-[10px] font-semibold cursor-pointer">HGU</button>
                 </div>
-                <div id="hakListMini" class="space-y-1 max-h-28 overflow-y-auto scroll-thin pr-0.5 text-[11px]"></div>
+                <div id="hakListMini" class="space-y-1 max-h-24 overflow-y-auto scroll-thin pr-0.5 text-[11px]"></div>
                 <p class="text-[10px] text-slate-400 leading-snug pt-1 border-t border-slate-800/80">
-                    Catatan: Data status HM, HGB, dan HGU pada peta ini bersifat tematik/simulasi edukasi warga. Verifikasi resmi status sertifikat &amp; bidang tanah dilakukan melalui layanan resmi <strong class="text-slate-200">ATR/BPN</strong> atau <strong class="text-slate-200">Kantor Pertanahan Kabupaten Klaten</strong>.
+                    Catatan Edukasi &amp; Hukum Pertanahan: Status <strong class="text-slate-200">HM</strong> (Hak Milik), <strong class="text-slate-200">HGB</strong> (Hak Guna Bangunan), dan <strong class="text-slate-200">HGU</strong> (Hak Guna Usaha) pada peta ini bersifat tematik/simulasi edukasi warga. Keabsahan dan status mutakhir sertifikat/bidang tanah wajib diverifikasi melalui <strong class="text-slate-200">Kantor Pertanahan Kabupaten Klaten</strong> atau layanan resmi <strong class="text-slate-200">ATR/BPN</strong>.
                 </p>
             </div>
         </div>
 
-        <!-- TAB 1: LAYER SPASIAL & FILTER STATUS HAK (HM / HGB / HGU) -->
+        <!-- TAB 1: LAYER SPASIAL 3D & FILTER STATUS HAK (HM / HGB / HGU) -->
         <div id="viewLayers" class="hidden flex-col min-h-0 flex-1 overflow-y-auto scroll-thin p-3.5 space-y-2">
             <div class="flex items-center justify-between px-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Layer Spasial 3D &amp; Hak Tanah</span>
@@ -429,7 +430,7 @@
                         <i data-lucide="x" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
-                <div id="searchResults" class="hidden mt-1.5 max-h-40 overflow-y-auto scroll-thin rounded-xl bg-surface-950/95 border border-slate-800 divide-y divide-slate-800/80 text-xs"></div>
+                <div id="searchResults" class="hidden mt-1.5 max-h-36 overflow-y-auto scroll-thin rounded-xl bg-surface-950/95 border border-slate-800 divide-y divide-slate-800/80 text-xs"></div>
             </div>
 
             <!-- 12 Desa / Kelurahan Kecamatan Klaten Selatan -->
@@ -443,38 +444,49 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
                         <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-                        Inspector &amp; Kalibrasi Titik
+                        Kalibrasi &amp; Sinkronisasi (Lat, Lon)
                     </span>
                     <span id="inspectorBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Siap</span>
                 </div>
                 <div id="inspectorContent" class="text-xs text-slate-400 leading-relaxed">
-                    Pilih desa/kelurahan atau klik bangunan 3D / persil di peta untuk melihat koordinat presisi.
+                    Pilih tempat penting di tab Tempat Penting atau klik bangunan 3D / persil di peta untuk menyelaraskan koordinat (lat, lon) agar pin peta dan tautan Google Maps selalu identik.
                 </div>
 
                 <!-- Editor Koordinat Tempat Penting -->
                 <div id="coordEditorBox" class="hidden pt-2 border-t border-slate-800 space-y-2">
                     <div class="flex items-center justify-between text-[10px] text-slate-400">
-                        <span>Geser / Kalibrasi Titik:</span>
+                        <span>Sesuaikan Koordinat Lokasi:</span>
                         <button type="button" id="btnPickOnMap" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold cursor-pointer">
                             Klik Peta untuk Pindah
                         </button>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
                         <div>
-                            <label class="text-slate-500 block">Lat</label>
-                            <input id="editLatInput" type="number" step="0.00001" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 outline-none">
+                            <label class="text-slate-500 block">Latitude (Lat)</label>
+                            <input id="editLatInput" type="number" step="0.000001" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 outline-none">
                         </div>
                         <div>
-                            <label class="text-slate-500 block">Lon</label>
-                            <input id="editLngInput" type="number" step="0.00001" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 outline-none">
+                            <label class="text-slate-500 block">Longitude (Lon)</label>
+                            <input id="editLngInput" type="number" step="0.000001" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 outline-none">
                         </div>
                     </div>
-                    <div class="flex gap-1.5">
+                    <div class="flex flex-wrap gap-1.5">
                         <button type="button" id="btnApplyCoord" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-semibold cursor-pointer">
-                            Terapkan Titik
+                            Simpan &amp; Sinkronkan
                         </button>
                         <button type="button" id="btnCopyCoordLine" class="py-1.5 px-2.5 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700 text-slate-200 text-[10.5px] font-semibold cursor-pointer">
-                            Salin Kode
+                            Salin Baris
+                        </button>
+                        <button type="button" id="btnResetSingleCoord" class="py-1.5 px-2 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700 text-slate-400 hover:text-rose-300 text-[10.5px] cursor-pointer">
+                            Reset Titik
+                        </button>
+                    </div>
+                    <div class="flex gap-1.5 pt-1 border-t border-slate-800/70">
+                        <button type="button" id="btnExportCoordsJson" class="flex-1 py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-cyan-300 text-[10px] font-mono cursor-pointer">
+                            Ekspor JSON
+                        </button>
+                        <button type="button" id="btnImportCoordsJson" class="flex-1 py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-amber-300 text-[10px] font-mono cursor-pointer">
+                            Impor JSON
                         </button>
                     </div>
                 </div>
@@ -639,14 +651,24 @@
         }
 
         // =====================================================================
-        // 2. SELURUH TEMPAT PENTING KECAMATAN KLATEN SELATAN
+        // 2. SELURUH TEMPAT PENTING & SINKRONISASI GOOGLE MAPS
         // =====================================================================
-        const PHOTO_STORAGE_KEY = 'klasel_3d_photos_v2';
+        const PHOTO_STORAGE_KEY = 'klasel_3d_photos_v3';
+        const COORD_STORAGE_KEY = 'klasel_3d_coords_v3';
+
         let customPhotos = {};
+        let savedCoords = {};
+
         try {
             customPhotos = JSON.parse(localStorage.getItem(PHOTO_STORAGE_KEY) || '{}') || {};
         } catch (e) {
             customPhotos = {};
+        }
+
+        try {
+            savedCoords = JSON.parse(localStorage.getItem(COORD_STORAGE_KEY) || '{}') || {};
+        } catch (e) {
+            savedCoords = {};
         }
 
         function saveCustomPhotos() {
@@ -657,17 +679,39 @@
             }
         }
 
+        function saveCoordsToStorage() {
+            try {
+                localStorage.setItem(COORD_STORAGE_KEY, JSON.stringify(savedCoords));
+            } catch (e) {
+                showToast('Gagal menyimpan kalibrasi koordinat');
+            }
+        }
+
+        // URL Google Maps resmi yang 100% sinkron dengan lat & lon aktif pada titik
+        function getGoogleMapsSearchUrl(lat, lng, label = '') {
+            const cLat = Number(lat).toFixed(6);
+            const cLng = Number(lng).toFixed(6);
+            const q = label ? `${cLat},${cLng} (${label})` : `${cLat},${cLng}`;
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        }
+
+        function getGoogleMapsDirectionsUrl(lat, lng) {
+            const cLat = Number(lat).toFixed(6);
+            const cLng = Number(lng).toFixed(6);
+            return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${cLat},${cLng}`)}`;
+        }
+
         function makeFallbackPhotoDataUrl(title, category, desa, accentHex) {
             const esc = (s) => String(s || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320">
                 <rect width="640" height="320" fill="#0b1220"/>
                 <rect x="18" y="18" width="604" height="284" rx="16" fill="none" stroke="${accentHex}" stroke-opacity="0.45" stroke-width="2"/>
-                <rect x="38" y="38" width="150" height="26" rx="7" fill="${accentHex}" fill-opacity="0.2"/>
-                <text x="113" y="55" text-anchor="middle" fill="${accentHex}" font-family="Inter,sans-serif" font-size="12" font-weight="700">${esc(category)}</text>
+                <rect x="38" y="38" width="160" height="26" rx="7" fill="${accentHex}" fill-opacity="0.2"/>
+                <text x="118" y="55" text-anchor="middle" fill="${accentHex}" font-family="Inter,sans-serif" font-size="12" font-weight="700">${esc(category)}</text>
                 <text x="38" y="122" fill="#f8fafc" font-family="Inter,sans-serif" font-size="22" font-weight="800">${esc(title.slice(0, 40))}</text>
                 <text x="38" y="152" fill="#94a3b8" font-family="Inter,sans-serif" font-size="14">Desa/Kel. ${esc(desa)} &bull; Kec. Klaten Selatan</text>
                 <rect x="38" y="224" width="564" height="48" rx="10" fill="#060a12" fill-opacity="0.75"/>
-                <text x="54" y="253" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="12">Gunakan tombol "URL Foto" atau "Upload Foto" untuk memasang foto lokasi</text>
+                <text x="54" y="253" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="12">Pasang foto lokasi lewat tombol "URL Foto" atau "Upload Foto"</text>
             </svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
@@ -686,7 +730,7 @@
             },
             {
                 id: "POI-PEM-02",
-                nama: "KUA Klaten Selatan",
+                nama: "KUA Kecamatan Klaten Selatan",
                 kategori: "Pemerintahan & Layanan",
                 alamat: "Jl. Cokroningrat No.99, Dusun 1, Jetis, Kec. Klaten Selatan",
                 jam: "Senin–Kamis 07.30–16.00, Jumat 07.30–16.30",
@@ -834,7 +878,7 @@
             // SPBU
             {
                 id: "POI-SPBU-01",
-                nama: "SPBU 44.574.06 Merbung",
+                nama: "SPBU 44.574.06 Pertamina",
                 kategori: "SPBU",
                 alamat: "7JP2+79M, Jl. Kartini, Krapyak, Merbung, Kec. Klaten Selatan",
                 jam: "Buka 24 Jam Setiap Hari",
@@ -844,7 +888,7 @@
             },
             {
                 id: "POI-SPBU-02",
-                nama: "SPBU 44.574.15 Danguran",
+                nama: "SPBU Pertamina 44.574.15 Danguran",
                 kategori: "SPBU",
                 alamat: "7H7M+CM4, Jl. Jend. Ahmad Yani, Senden, Danguran, Kec. Klaten Selatan",
                 jam: "Buka 24 Jam Setiap Hari",
@@ -876,13 +920,32 @@
             }
         ];
 
-        // Hitung koordinat awal tiap tempat penting berdasarkan desa + offset
-        importantPlaces.forEach(p => {
-            const v = getVillage(p.desa);
-            const [lng, lat] = offsetLngLat(v.lng, v.lat, p.dx || 0, p.dy || 0);
-            p.lng = lng;
-            p.lat = lat;
-        });
+        // Hitung koordinat awal & terapkan kalibrasi tersimpan jika ada
+        function syncAllPlaceCoords() {
+            importantPlaces.forEach(p => {
+                const v = getVillage(p.desa);
+                const [defLng, defLat] = offsetLngLat(v.lng, v.lat, p.dx || 0, p.dy || 0);
+                p.defaultLat = defLat;
+                p.defaultLng = defLng;
+
+                const ov = savedCoords[p.id];
+                if (ov && typeof ov.lat === 'number' && typeof ov.lng === 'number') {
+                    p.lat = Number(ov.lat.toFixed(6));
+                    p.lng = Number(ov.lng.toFixed(6));
+                    const mPerLat = 110574;
+                    const mPerLng = 111320 * Math.cos((v.lat * Math.PI) / 180);
+                    p.dx = Math.round((p.lng - v.lng) * mPerLng);
+                    p.dy = Math.round((p.lat - v.lat) * mPerLat);
+                    p.isCalibrated = true;
+                } else {
+                    p.lat = defLat;
+                    p.lng = defLng;
+                    p.isCalibrated = false;
+                }
+            });
+        }
+
+        syncAllPlaceCoords();
 
         function getPlacePhotoSrc(place) {
             if (customPhotos[place.id]) return customPhotos[place.id];
@@ -925,7 +988,6 @@
         function buildGeoData() {
             const rand = seededRand(77271106);
 
-            // 1. Batas & Label 12 Desa/Kelurahan
             const adminFeatures = VILLAGES_12.map((v, idx) => ({
                 type: 'Feature',
                 properties: {
@@ -959,14 +1021,13 @@
                 }))
             };
 
-            // 2. Rumah Warga 3D Merata di Seluruh 12 Desa/Kelurahan
+            // Rumah Warga 3D Merata di Seluruh 12 Desa/Kelurahan
             const residentialFeatures = [];
             VILLAGES_12.forEach((v, vIdx) => {
                 const rows = 5;
                 const cols = 6;
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
-                        // Sisakan celah jalan & ruang terbuka
                         if ((r === 2 && c === 2) || (r === 1 && c === 4)) continue;
                         const eastM = (c - (cols - 1) / 2) * 82 + (rand() - 0.5) * 14;
                         const northM = (r - (rows - 1) / 2) * 72 + (rand() - 0.5) * 12;
@@ -998,7 +1059,7 @@
                 }
             });
 
-            // 3. Bangunan Tempat Penting 3D
+            // Bangunan Tempat Penting 3D
             const landmarkFeatures = importantPlaces.map(p => ({
                 type: 'Feature',
                 properties: {
@@ -1019,7 +1080,6 @@
                 }
             }));
 
-            // 4. Jaringan Jalan Utama & Penghubung Desa
             const roadFeatures = [
                 {
                     type: 'Feature',
@@ -1091,7 +1151,6 @@
                 }
             ];
 
-            // 5. Tutupan Lahan
             const landcoverFeatures = [
                 {
                     type: 'Feature',
@@ -1111,7 +1170,6 @@
                 }
             ];
 
-            // 6. Sungai / Saluran Irigasi
             const riverFeatures = [
                 {
                     type: 'Feature',
@@ -1128,7 +1186,6 @@
                 }
             ];
 
-            // 7. Persil Bidang Tanah (HM / HGB / HGU)
             const parcelFeatures = LAND_RIGHTS_PARCELS.map(p => ({
                 type: 'Feature',
                 properties: {
@@ -1567,7 +1624,6 @@
             ctx.fillStyle = '#060a12';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Grid halus
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
             ctx.lineWidth = 1;
             const step = 48 * dpr;
@@ -1578,7 +1634,6 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Batas 12 desa
             if (state.layersVisible.admin) {
                 ctx.save();
                 ctx.strokeStyle = `rgba(56, 189, 248, ${state.layersOpacity.admin * 0.55})`;
@@ -1596,7 +1651,6 @@
                 ctx.restore();
             }
 
-            // Rumah warga 3D
             if (state.layersVisible.residential) {
                 ctx.save();
                 ctx.globalAlpha = state.layersOpacity.residential * 0.85;
@@ -1622,7 +1676,6 @@
                 ctx.restore();
             }
 
-            // Tempat penting 3D
             if (state.layersVisible.landmarks) {
                 ctx.save();
                 ctx.globalAlpha = state.layersOpacity.landmarks;
@@ -1642,7 +1695,6 @@
                 ctx.restore();
             }
 
-            // Label desa
             if (state.layersVisible.admin) {
                 ctx.save();
                 ctx.font = `700 ${11 * dpr}px Inter, sans-serif`;
@@ -1705,18 +1757,15 @@
                     if (state.pickCoordMode && state.selectedPlaceId) {
                         const place = importantPlaces.find(x => x.id === state.selectedPlaceId);
                         if (place) {
-                            place.lng = Number(e.lngLat.lng.toFixed(6));
-                            place.lat = Number(e.lngLat.lat.toFixed(6));
-                            const v = getVillage(place.desa);
-                            const mPerLat = 110574;
-                            const mPerLng = 111320 * Math.cos((v.lat * Math.PI) / 180);
-                            place.dx = Math.round((place.lng - v.lng) * mPerLng);
-                            place.dy = Math.round((place.lat - v.lat) * mPerLat);
+                            const newLat = Number(e.lngLat.lat.toFixed(6));
+                            const newLng = Number(e.lngLat.lng.toFixed(6));
+                            savedCoords[place.id] = { lat: newLat, lng: newLng };
+                            saveCoordsToStorage();
+                            syncAllPlaceCoords();
                             state.pickCoordMode = false;
-                            document.getElementById('btnPickOnMap').classList.remove('bg-amber-500/30', 'text-amber-200');
                             refreshGeoSources();
                             selectPlace(place.id, false);
-                            showToast(`Titik ${place.nama} dipindahkan`);
+                            showToast(`Titik ${place.nama} disimpan & disinkronkan`);
                         }
                         return;
                     }
@@ -1729,8 +1778,17 @@
                     const props = feat.properties || {};
 
                     if (feat.layer.id === 'landmarks-3d') {
+                        const pObj = importantPlaces.find(x => x.id === props.id);
                         selectPlace(props.id, false);
-                        showPlacePopup([e.lngLat.lng, e.lngLat.lat], props);
+                        showPlacePopup([e.lngLat.lng, e.lngLat.lat], {
+                            nama: pObj ? pObj.nama : props.nama,
+                            kategori: pObj ? pObj.kategori : props.kategori,
+                            desa: pObj ? pObj.desa : props.desa,
+                            alamat: pObj ? pObj.alamat : props.alamat,
+                            jam: pObj ? pObj.jam : props.jam,
+                            lat: pObj ? pObj.lat : Number(e.lngLat.lat.toFixed(6)),
+                            lng: pObj ? pObj.lng : Number(e.lngLat.lng.toFixed(6))
+                        });
                     } else if (feat.layer.id === 'parcels-fill') {
                         showParcelInspector(props);
                         showPlacePopup([e.lngLat.lng, e.lngLat.lat], {
@@ -1738,7 +1796,9 @@
                             kategori: `Persil ${props.id}`,
                             desa: props.desa,
                             alamat: `${props.peruntukan} • Luas ${props.luas}`,
-                            jam: 'Verifikasi resmi: ATR/BPN / Kantor Pertanahan Klaten'
+                            jam: 'Verifikasi resmi: ATR/BPN / Kantor Pertanahan Klaten',
+                            lat: Number(props.lat),
+                            lng: Number(props.lng)
                         });
                     } else if (feat.layer.id === 'residential-3d') {
                         showResidentialInspector(props);
@@ -1764,13 +1824,31 @@
         function showPlacePopup(lngLat, props) {
             if (!map) return;
             if (activePopup) activePopup.remove();
+
+            const hasCoords = typeof props.lat === 'number' && typeof props.lng === 'number' && !Number.isNaN(props.lat) && !Number.isNaN(props.lng);
+            const gmapsSearch = hasCoords ? getGoogleMapsSearchUrl(props.lat, props.lng, props.nama || '') : '';
+            const gmapsDir = hasCoords ? getGoogleMapsDirectionsUrl(props.lat, props.lng) : '';
+
+            const gmapsButtons = hasCoords ? `
+                <div class="flex gap-1.5 pt-2 mt-1.5 border-t border-slate-800">
+                    <a href="${gmapsSearch}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-semibold">
+                        Google Maps
+                    </a>
+                    <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-semibold">
+                        Rute
+                    </a>
+                </div>
+            ` : '';
+
             const html = `
                 <div class="p-3.5 space-y-1.5">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">${props.kategori || 'Informasi Spasial'}</div>
                     <div class="text-sm font-bold text-white leading-snug">${props.nama || '-'}</div>
                     <div class="text-[11px] text-slate-300">Desa/Kel. <strong class="text-cyan-200">${props.desa || '-'}</strong></div>
                     ${props.alamat ? `<div class="text-[11px] text-slate-400 leading-relaxed">${props.alamat}</div>` : ''}
-                    ${props.jam ? `<div class="text-[10.5px] text-amber-300/90 pt-1 border-t border-slate-800">${props.jam}</div>` : ''}
+                    ${hasCoords ? `<div class="text-[10px] font-mono text-slate-400">${Number(props.lat).toFixed(6)}, ${Number(props.lng).toFixed(6)}</div>` : ''}
+                    ${props.jam ? `<div class="text-[10.5px] text-amber-300/90">${props.jam}</div>` : ''}
+                    ${gmapsButtons}
                 </div>
             `;
             activePopup = new maplibregl.Popup({ offset: 12 }).setLngLat(lngLat).setHTML(html).addTo(map);
@@ -1790,7 +1868,7 @@
         }
 
         // =====================================================================
-        // 8. RENDER DAFTAR KEBUTUHAN WARGA, FOTO LOKASI & STATUS HAK (HM/HGB/HGU)
+        // 8. RENDER DAFTAR TEMPAT PENTING, FOTO LOKASI & LINK GOOGLE MAPS
         // =====================================================================
         let pendingPhotoPlaceId = null;
 
@@ -1835,6 +1913,8 @@
 
             document.getElementById('needDetailBadge').textContent = place.desa;
             const photoSrc = getPlacePhotoSrc(place);
+            const gmapsSearchUrl = getGoogleMapsSearchUrl(place.lat, place.lng, place.nama);
+            const gmapsDirUrl = getGoogleMapsDirectionsUrl(place.lat, place.lng);
 
             document.getElementById('needDetailBox').innerHTML = `
                 <div class="space-y-2.5">
@@ -1848,7 +1928,7 @@
                         <button type="button" id="btnUploadPhotoLocal" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-semibold cursor-pointer">
                             Upload Foto
                         </button>
-                        <button type="button" id="btnResetPlacePhoto" class="px-2 py-1 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700 text-slate-300 text-[10.5px] cursor-pointer">
+                        <button type="button" id="btnResetPlacePhoto" class="px-2.5 py-1 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700 text-slate-300 text-[10.5px] cursor-pointer">
                             Reset Foto
                         </button>
                     </div>
@@ -1864,8 +1944,17 @@
                     </div>
                     <div class="text-[11px] text-slate-300 leading-relaxed">${place.alamat}</div>
                     <div class="text-[11px] text-amber-300/90">${place.jam}</div>
-                    <div class="text-[10.5px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">
-                        Lat: ${place.lat.toFixed(6)} &bull; Lon: ${place.lng.toFixed(6)}
+                    <div class="flex items-center justify-between gap-2 text-[10.5px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">
+                        <span>Lat: ${place.lat.toFixed(6)} &bull; Lon: ${place.lng.toFixed(6)}</span>
+                        <span class="text-[9.5px] font-sans ${place.isCalibrated ? 'text-emerald-300' : 'text-slate-400'}">${place.isCalibrated ? 'Terkalibrasi' : 'Koordinat Aktif'}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <a href="${gmapsSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-semibold text-center transition">
+                            Buka di Google Maps
+                        </a>
+                        <a href="${gmapsDirUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[11px] font-semibold text-center transition">
+                            Rute Google Maps
+                        </a>
                     </div>
                 </div>
             `;
@@ -1904,7 +1993,7 @@
                 showToast('Foto lokasi dikembalikan ke bawaan');
             });
 
-            // Sinkronkan juga ke tab Wilayah & Kalibrasi Titik
+            // Sinkronkan ke tab Kalibrasi & Desa
             document.getElementById('inspectorBadge').textContent = place.desa;
             document.getElementById('inspectorContent').innerHTML = `
                 <div class="font-bold text-white">${place.nama}</div>
@@ -1936,6 +2025,9 @@
             e.target.value = '';
         });
 
+        // =====================================================================
+        // 9. STATUS HAK TANAH (HM / HGB / HGU)
+        // =====================================================================
         function renderHakMiniList() {
             const box = document.getElementById('hakListMini');
             const items = state.hakFilter === 'ALL'
@@ -1962,12 +2054,18 @@
         function showParcelInspector(props) {
             document.getElementById('coordEditorBox').classList.add('hidden');
             document.getElementById('inspectorBadge').textContent = props.hak;
+            const gmapsUrl = getGoogleMapsSearchUrl(props.lat, props.lng, `${props.namaHak} ${props.desa}`);
             document.getElementById('inspectorContent').innerHTML = `
                 <div class="font-bold text-white">${props.namaHak} (${props.hak}) &bull; ${props.id}</div>
                 <div class="text-[11px] text-cyan-300">Desa/Kel. ${props.desa} &bull; Luas ${props.luas}</div>
                 <div class="text-[11px] text-slate-300 mt-1">Peruntukan: ${props.peruntukan}</div>
                 <div class="text-[10.5px] text-amber-300/90 mt-1.5 pt-1.5 border-t border-slate-800">
-                    Data tematik edukasi warga. Untuk kepastian hukum/status sertifikat, cek layanan resmi ATR/BPN atau Kantor Pertanahan Kabupaten Klaten.
+                    Catatan Edukasi &amp; Hukum: Data tematik/simulasi edukasi warga. Keabsahan &amp; status sertifikat wajib diverifikasi melalui ATR/BPN atau Kantor Pertanahan Kabupaten Klaten.
+                </div>
+                <div class="mt-2">
+                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block py-1 px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-semibold">
+                        Lihat Titik di Google Maps
+                    </a>
                 </div>
             `;
         }
@@ -1983,7 +2081,7 @@
         }
 
         // =====================================================================
-        // 9. 12 DESA/KELURAHAN, PENCARIAN & KALIBRASI KOORDINAT
+        // 10. 12 DESA/KELURAHAN, PENCARIAN & KALIBRASI KOORDINAT
         // =====================================================================
         function renderVillages12() {
             const grid = document.getElementById('villageGrid');
@@ -2000,10 +2098,16 @@
                     if (!v) return;
                     document.getElementById('coordEditorBox').classList.add('hidden');
                     document.getElementById('inspectorBadge').textContent = v.nama;
+                    const gmapsUrl = getGoogleMapsSearchUrl(v.lat, v.lng, v.label);
                     document.getElementById('inspectorContent').innerHTML = `
                         <div class="font-bold text-white">${v.label}</div>
                         <div class="text-[11px] text-cyan-300">${v.zona} &bull; Kec. Klaten Selatan</div>
                         <div class="text-[10.5px] font-mono text-slate-400 mt-1">Lat: ${v.lat.toFixed(6)}, Lon: ${v.lng.toFixed(6)}</div>
+                        <div class="mt-2">
+                            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block py-1 px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-semibold">
+                                Buka di Google Maps
+                            </a>
+                        </div>
                     `;
                     flyToLocation(v.lng, v.lat, 15.6, 56, -6);
                 });
@@ -2093,28 +2197,97 @@
                 showToast('Masukkan nilai Lat dan Lon yang valid');
                 return;
             }
-            place.lat = Number(latVal.toFixed(6));
-            place.lng = Number(lngVal.toFixed(6));
-            const v = getVillage(place.desa);
-            const mPerLat = 110574;
-            const mPerLng = 111320 * Math.cos((v.lat * Math.PI) / 180);
-            place.dx = Math.round((place.lng - v.lng) * mPerLng);
-            place.dy = Math.round((place.lat - v.lat) * mPerLat);
+            const cleanLat = Number(latVal.toFixed(6));
+            const cleanLng = Number(lngVal.toFixed(6));
+            savedCoords[place.id] = { lat: cleanLat, lng: cleanLng };
+            saveCoordsToStorage();
+            syncAllPlaceCoords();
             refreshGeoSources();
             selectPlace(place.id, true);
-            showToast('Koordinat diperbarui');
+            showToast('Koordinat disimpan & disinkronkan ke Google Maps');
+        });
+
+        document.getElementById('btnResetSingleCoord').addEventListener('click', () => {
+            if (!state.selectedPlaceId) return;
+            const place = importantPlaces.find(p => p.id === state.selectedPlaceId);
+            if (!place) return;
+            delete savedCoords[place.id];
+            saveCoordsToStorage();
+            syncAllPlaceCoords();
+            refreshGeoSources();
+            selectPlace(place.id, true);
+            showToast('Koordinat lokasi dikembalikan ke awal');
         });
 
         document.getElementById('btnCopyCoordLine').addEventListener('click', () => {
             if (!state.selectedPlaceId) return;
             const place = importantPlaces.find(p => p.id === state.selectedPlaceId);
             if (!place) return;
-            const snippet = `{ id: "${place.id}", nama: "${place.nama}", desa: "${place.desa}", dx: ${place.dx}, dy: ${place.dy}, lat: ${place.lat}, lng: ${place.lng} }`;
+            const snippet = `{ id: "${place.id}", nama: "${place.nama}", desa: "${place.desa}", lat: ${place.lat.toFixed(6)}, lng: ${place.lng.toFixed(6)} }`;
             copyTextFallback(snippet);
         });
 
+        document.getElementById('btnExportCoordsJson').addEventListener('click', () => {
+            const payload = importantPlaces.map(p => ({
+                id: p.id,
+                nama: p.nama,
+                kategori: p.kategori,
+                desa: p.desa,
+                lat: Number(p.lat.toFixed(6)),
+                lng: Number(p.lng.toFixed(6)),
+                googleMapsSearch: getGoogleMapsSearchUrl(p.lat, p.lng, p.nama),
+                googleMapsDirections: getGoogleMapsDirectionsUrl(p.lat, p.lng)
+            }));
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'koordinat-klaten-selatan.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON koordinat diunduh');
+        });
+
+        document.getElementById('btnImportCoordsJson').addEventListener('click', () => {
+            document.getElementById('inputCoordJsonFile').click();
+        });
+
+        document.getElementById('inputCoordJsonFile').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || '[]'));
+                    const arr = Array.isArray(parsed) ? parsed : (parsed.places || []);
+                    let count = 0;
+                    arr.forEach(item => {
+                        if (item && item.id && typeof item.lat === 'number' && typeof item.lng === 'number' && !Number.isNaN(item.lat) && !Number.isNaN(item.lng)) {
+                            savedCoords[item.id] = {
+                                lat: Number(item.lat.toFixed(6)),
+                                lng: Number(item.lng.toFixed(6))
+                            };
+                            count++;
+                        }
+                    });
+                    saveCoordsToStorage();
+                    syncAllPlaceCoords();
+                    refreshGeoSources();
+                    renderNeedsList();
+                    if (state.selectedPlaceId) selectPlace(state.selectedPlaceId, false);
+                    showToast(`${count} titik koordinat diimpor`);
+                } catch (err) {
+                    showToast('Format file JSON tidak valid');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
         // =====================================================================
-        // 10. KONTROL TAB, LAYER, FILTER HAK, 3D & BASEMAP
+        // 11. KONTROL TAB, LAYER, FILTER HAK, 3D & BASEMAP
         // =====================================================================
         const TABS = [
             { btn: 'tabNeedsBtn', view: 'viewNeeds', key: 'needs', activeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35' },
@@ -2151,7 +2324,6 @@
             setActiveTab(state.activeTab);
         });
 
-        // Filter kategori tempat penting
         document.querySelectorAll('.need-cat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 state.needCategory = btn.dataset.needCat;
@@ -2165,7 +2337,6 @@
             });
         });
 
-        // Filter status hak tanah (ALL / HM / HGB / HGU)
         function setHakFilter(hakCode) {
             state.hakFilter = hakCode;
             document.querySelectorAll('.hak-filter-btn').forEach(b => {
@@ -2182,7 +2353,6 @@
             btn.addEventListener('click', () => setHakFilter(btn.dataset.hakFilter));
         });
 
-        // Toggle & opasitas layer
         document.querySelectorAll('.layer-chk').forEach(chk => {
             chk.addEventListener('change', () => {
                 state.layersVisible[chk.dataset.layerToggle] = chk.checked;
@@ -2216,7 +2386,6 @@
             if (fallbackMode) drawFallbackCanvas();
         });
 
-        // Kontrol 3D & basemap
         document.getElementById('sliderPitch').addEventListener('input', (e) => {
             const p = Number(e.target.value);
             document.getElementById('lblPitch').innerHTML = `${p}&deg;`;
@@ -2288,7 +2457,6 @@
             });
         });
 
-        // Legenda
         document.getElementById('btnToggleLegend').addEventListener('click', () => {
             document.getElementById('legendBox').classList.toggle('hidden');
         });
@@ -2303,7 +2471,7 @@
             }
         });
 
-        // Inisialisasi langsung saat halaman dimuat
+        // Inisialisasi langsung saat halaman dimuat (tanpa splash screen)
         renderNeedsList();
         renderHakMiniList();
         renderVillages12();
