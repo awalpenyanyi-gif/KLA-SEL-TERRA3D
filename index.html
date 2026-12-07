@@ -435,8 +435,44 @@
 
             <!-- 12 Desa / Kelurahan Kecamatan Klaten Selatan -->
             <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5">12 Desa / Kelurahan Klaten Selatan</div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">12 Desa / Kelurahan Klaten Selatan</span>
+                    <span class="text-[10px] font-mono text-slate-400">10 Terdata &bull; 2 Belum Terverifikasi</span>
+                </div>
                 <div id="villageGrid" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <!-- Form Input / Pin Koordinat Desa (Khususnya Danguran & Ngalas yang Belum Terverifikasi) -->
+            <div id="villageCoordBox" class="hidden p-3 rounded-2xl bg-surface-950/90 border border-amber-500/35 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span id="villageCoordTitle" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Koordinat Desa</span>
+                    <span id="villageStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Status</span>
+                </div>
+                <div id="villageCoordInfo" class="text-[11px] text-slate-300 leading-relaxed"></div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                    <span>Input manual atau klik titik di peta:</span>
+                    <button type="button" id="btnPickVillageOnMap" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold cursor-pointer">
+                        Pin di Peta
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
+                    <div>
+                        <label class="text-slate-500 block">Latitude (Lat)</label>
+                        <input id="villageLatInput" type="number" step="0.000001" placeholder="-7.72xxxx" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-500 block">Longitude (Lon)</label>
+                        <input id="villageLngInput" type="number" step="0.000001" placeholder="110.58xxxx" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="btnSaveVillageCoord" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-semibold cursor-pointer">
+                        Simpan Koordinat Desa
+                    </button>
+                    <button type="button" id="btnClearVillageCoord" class="py-1.5 px-2.5 rounded-lg bg-surface-850 hover:bg-surface-800 border border-slate-700 text-slate-300 hover:text-rose-300 text-[10.5px] cursor-pointer">
+                        Hapus / Kosongkan
+                    </button>
+                </div>
             </div>
 
             <!-- Inspector & Kalibrasi Titik Koordinat -->
@@ -481,11 +517,14 @@
                             Reset Titik
                         </button>
                     </div>
-                    <div class="flex gap-1.5 pt-1 border-t border-slate-800/70">
-                        <button type="button" id="btnExportCoordsJson" class="flex-1 py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-cyan-300 text-[10px] font-mono cursor-pointer">
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800/70">
+                        <button type="button" id="btnExportCoordsJson" class="py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-cyan-300 text-[10px] font-mono cursor-pointer">
                             Ekspor JSON
                         </button>
-                        <button type="button" id="btnImportCoordsJson" class="flex-1 py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-amber-300 text-[10px] font-mono cursor-pointer">
+                        <button type="button" id="btnExportCoordsCsv" class="py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-emerald-300 text-[10px] font-mono cursor-pointer">
+                            CSV GIS
+                        </button>
+                        <button type="button" id="btnImportCoordsJson" class="py-1 px-2 rounded-lg bg-surface-900 hover:bg-surface-800 border border-slate-800 text-amber-300 text-[10px] font-mono cursor-pointer">
                             Impor JSON
                         </button>
                     </div>
@@ -597,25 +636,81 @@
         lucide.createIcons();
 
         // =====================================================================
-        // 1. 12 DESA / KELURAHAN KECAMATAN KLATEN SELATAN
+        // 1. 12 DESA / KELURAHAN KECAMATAN KLATEN SELATAN (KOORDINAT PENGGUNA)
         // =====================================================================
+        // Catatan: Danguran dan Ngalas sengaja tidak diberi koordinat tebakan/fabrikasi.
+        // Kajoran ditandai provisional (*) sesuai catatan verifikasi pengguna.
         const VILLAGES_12 = [
-            { id: "jetis", label: "DESA JETIS", nama: "Jetis", zona: "Utara / Koridor Utama", lat: -7.7195, lng: 110.6010 },
-            { id: "gayamprit", label: "KEL. GAYAMPRIT", nama: "Gayamprit", zona: "Utara / Tengah", lat: -7.7215, lng: 110.5975 },
-            { id: "glodogan", label: "DESA GLODOGAN", nama: "Glodogan", zona: "Utara / Tengah", lat: -7.7220, lng: 110.6055 },
-            { id: "merbung", label: "DESA MERBUNG", nama: "Merbung", zona: "Utara / Timur Laut", lat: -7.7205, lng: 110.6135 },
-            { id: "karanglo", label: "DESA KARANGLO", nama: "Karanglo", zona: "Barat Laut / Barat", lat: -7.7245, lng: 110.5915 },
-            { id: "danguran", label: "DESA DANGURAN", nama: "Danguran", zona: "Tengah Barat", lat: -7.7265, lng: 110.5990 },
-            { id: "kajoran", label: "DESA KAJORAN", nama: "Kajoran", zona: "Tengah", lat: -7.7275, lng: 110.6065 },
-            { id: "tegalyoso", label: "DESA TEGALYOSO", nama: "Tegalyoso", zona: "Tengah Timur", lat: -7.7270, lng: 110.6140 },
-            { id: "ngalas", label: "DESA NGALAS", nama: "Ngalas", zona: "Selatan Barat", lat: -7.7340, lng: 110.5945 },
-            { id: "trunuh", label: "DESA TRUNUH", nama: "Trunuh", zona: "Selatan", lat: -7.7345, lng: 110.6025 },
-            { id: "nglinggi", label: "DESA NGLINGGI", nama: "Nglinggi", zona: "Selatan Tengah", lat: -7.7355, lng: 110.6095 },
-            { id: "sumberejo", label: "DESA SUMBEREJO", nama: "Sumberejo", zona: "Selatan Timur / Tenggara", lat: -7.7350, lng: 110.6165 }
+            { id: "danguran", label: "DESA DANGURAN", nama: "Danguran", zona: "Kecamatan Klaten Selatan", lat: null, lng: null, status: "unverified", note: "Belum terverifikasi" },
+            { id: "gayamprit", label: "KEL. GAYAMPRIT", nama: "Gayamprit", zona: "Kecamatan Klaten Selatan", lat: -7.7049, lng: 110.5925, status: "verified", note: "Terverifikasi" },
+            { id: "glodogan", label: "DESA GLODOGAN", nama: "Glodogan", zona: "Kecamatan Klaten Selatan", lat: -7.7424, lng: 110.5929, status: "verified", note: "Terverifikasi" },
+            { id: "jetis", label: "DESA JETIS", nama: "Jetis", zona: "Kecamatan Klaten Selatan", lat: -7.71151, lng: 110.57761, status: "verified", note: "Terverifikasi" },
+            { id: "kajoran", label: "DESA KAJORAN*", nama: "Kajoran", zona: "Kecamatan Klaten Selatan", lat: -7.7472, lng: 110.5917, status: "provisional", note: "Belum terverifikasi ulang (*)" },
+            { id: "karanglo", label: "DESA KARANGLO", nama: "Karanglo", zona: "Kecamatan Klaten Selatan", lat: -7.69154, lng: 110.58067, status: "verified", note: "Terverifikasi" },
+            { id: "merbung", label: "DESA MERBUNG", nama: "Merbung", zona: "Kecamatan Klaten Selatan", lat: -7.7173, lng: 110.5950, status: "verified", note: "Terverifikasi" },
+            { id: "ngalas", label: "DESA NGALAS", nama: "Ngalas", zona: "Kecamatan Klaten Selatan", lat: null, lng: null, status: "unverified", note: "Belum terverifikasi" },
+            { id: "nglinggi", label: "DESA NGLINGGI", nama: "Nglinggi", zona: "Kecamatan Klaten Selatan", lat: -7.7028, lng: 110.5775, status: "verified", note: "Terverifikasi" },
+            { id: "sumberejo", label: "DESA SUMBEREJO", nama: "Sumberejo", zona: "Kecamatan Klaten Selatan", lat: -7.7222, lng: 110.5886, status: "verified", note: "Terverifikasi" },
+            { id: "tegalyoso", label: "DESA TEGALYOSO", nama: "Tegalyoso", zona: "Kecamatan Klaten Selatan", lat: -7.7142, lng: 110.5899, status: "verified", note: "Terverifikasi" },
+            { id: "trunuh", label: "DESA TRUNUH", nama: "Trunuh", zona: "Kecamatan Klaten Selatan", lat: -7.7191, lng: 110.5757, status: "verified", note: "Terverifikasi" }
         ];
 
+        const VILLAGE_COORD_STORAGE_KEY = 'klasel_3d_village_coords_v1';
+        let userVillageCoords = {};
+        try {
+            userVillageCoords = JSON.parse(localStorage.getItem(VILLAGE_COORD_STORAGE_KEY) || '{}') || {};
+        } catch (e) {
+            userVillageCoords = {};
+        }
+
+        function saveUserVillageCoords() {
+            try {
+                localStorage.setItem(VILLAGE_COORD_STORAGE_KEY, JSON.stringify(userVillageCoords));
+            } catch (e) {
+                showToast('Gagal menyimpan koordinat desa ke browser');
+            }
+        }
+
+        function hasValidCoord(lat, lng) {
+            return typeof lat === 'number' && typeof lng === 'number' && !Number.isNaN(lat) && !Number.isNaN(lng);
+        }
+
+        function syncVillagesState() {
+            VILLAGES_12.forEach(v => {
+                const ov = userVillageCoords[v.id];
+                if (ov && hasValidCoord(ov.lat, ov.lng)) {
+                    v.activeLat = Number(ov.lat.toFixed(6));
+                    v.activeLng = Number(ov.lng.toFixed(6));
+                    v.isUserEntered = true;
+                } else if (hasValidCoord(v.lat, v.lng)) {
+                    v.activeLat = Number(v.lat.toFixed(6));
+                    v.activeLng = Number(v.lng.toFixed(6));
+                    v.isUserEntered = false;
+                } else {
+                    v.activeLat = null;
+                    v.activeLng = null;
+                    v.isUserEntered = false;
+                }
+            });
+        }
+
+        syncVillagesState();
+
         function getVillage(name) {
-            return VILLAGES_12.find(v => v.nama.toLowerCase() === String(name || '').toLowerCase()) || VILLAGES_12[0];
+            return VILLAGES_12.find(v => v.nama.toLowerCase() === String(name || '').toLowerCase()) || VILLAGES_12[1];
+        }
+
+        function getVerifiedAnchorVillage(preferredName) {
+            const target = getVillage(preferredName);
+            if (hasValidCoord(target.activeLat, target.activeLng)) {
+                return { village: target, isFallbackAnchor: false };
+            }
+            const fallback = VILLAGES_12.find(v => hasValidCoord(v.activeLat, v.activeLng)) || {
+                nama: 'Gayamprit',
+                activeLat: -7.7049,
+                activeLng: 110.5925
+            };
+            return { village: fallback, isFallbackAnchor: true };
         }
 
         function offsetLngLat(lng, lat, eastMeters, northMeters) {
@@ -685,10 +780,9 @@
             } catch (e) {
                 showToast('Gagal menyimpan kalibrasi koordinat');
             }
-        }
-
-        // URL Google Maps resmi yang 100% sinkron dengan lat & lon aktif pada titik
+        // URL Google Maps resmi yang hanya dibuat bila koordinat valid/terverifikasi atau diinput pengguna
         function getGoogleMapsSearchUrl(lat, lng, label = '') {
+            if (!hasValidCoord(lat, lng)) return '';
             const cLat = Number(lat).toFixed(6);
             const cLng = Number(lng).toFixed(6);
             const q = label ? `${cLat},${cLng} (${label})` : `${cLat},${cLng}`;
@@ -696,6 +790,7 @@
         }
 
         function getGoogleMapsDirectionsUrl(lat, lng) {
+            if (!hasValidCoord(lat, lng)) return '';
             const cLat = Number(lat).toFixed(6);
             const cLng = Number(lng).toFixed(6);
             return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${cLat},${cLng}`)}`;
@@ -923,24 +1018,28 @@
         // Hitung koordinat awal & terapkan kalibrasi tersimpan jika ada
         function syncAllPlaceCoords() {
             importantPlaces.forEach(p => {
-                const v = getVillage(p.desa);
-                const [defLng, defLat] = offsetLngLat(v.lng, v.lat, p.dx || 0, p.dy || 0);
+                const { village, isFallbackAnchor } = getVerifiedAnchorVillage(p.desa);
+                const [defLng, defLat] = offsetLngLat(village.activeLng, village.activeLat, p.dx || 0, p.dy || 0);
                 p.defaultLat = defLat;
                 p.defaultLng = defLng;
 
                 const ov = savedCoords[p.id];
-                if (ov && typeof ov.lat === 'number' && typeof ov.lng === 'number') {
+                if (ov && hasValidCoord(ov.lat, ov.lng)) {
                     p.lat = Number(ov.lat.toFixed(6));
                     p.lng = Number(ov.lng.toFixed(6));
                     const mPerLat = 110574;
-                    const mPerLng = 111320 * Math.cos((v.lat * Math.PI) / 180);
-                    p.dx = Math.round((p.lng - v.lng) * mPerLng);
-                    p.dy = Math.round((p.lat - v.lat) * mPerLat);
+                    const mPerLng = 111320 * Math.cos((village.activeLat * Math.PI) / 180);
+                    p.dx = Math.round((p.lng - village.activeLng) * mPerLng);
+                    p.dy = Math.round((p.lat - village.activeLat) * mPerLat);
                     p.isCalibrated = true;
+                    p.coordStatusLabel = 'Terkalibrasi';
                 } else {
                     p.lat = defLat;
                     p.lng = defLng;
                     p.isCalibrated = false;
+                    p.coordStatusLabel = isFallbackAnchor
+                        ? `Acuan Desa ${village.nama} (Desa ${p.desa} belum terverifikasi)`
+                        : `Acuan Titik Desa ${p.desa}`;
                 }
             });
         }
@@ -968,8 +1067,8 @@
             { id: "PSL-HGU-02", hak: "HGU", namaHak: "Hak Guna Usaha", desa: "Ngalas", peruntukan: "Pengusahaan Lahan Budidaya Terpadu", luas: "~3.950 m²", dx: 0, dy: -24, w: 50, h: 32, warna: "#f59e0b" },
             { id: "PSL-HGU-03", hak: "HGU", namaHak: "Hak Guna Usaha", desa: "Karanglo", peruntukan: "Pengusahaan Lahan Usaha Tani", luas: "~4.200 m²", dx: 0, dy: -24, w: 50, h: 32, warna: "#f59e0b" }
         ].map(item => {
-            const v = getVillage(item.desa);
-            const [lng, lat] = offsetLngLat(v.lng, v.lat, item.dx, item.dy);
+            const { village } = getVerifiedAnchorVillage(item.desa);
+            const [lng, lat] = offsetLngLat(village.activeLng, village.activeLat, item.dx, item.dy);
             return { ...item, lng, lat };
         });
 
@@ -988,26 +1087,28 @@
         function buildGeoData() {
             const rand = seededRand(77271106);
 
-            const adminFeatures = VILLAGES_12.map((v, idx) => ({
+            const verifiedVillages = VILLAGES_12.filter(v => hasValidCoord(v.activeLat, v.activeLng));
+
+            const adminFeatures = verifiedVillages.map((v, idx) => ({
                 type: 'Feature',
                 properties: {
                     id: v.id,
                     nama: v.nama,
                     label: v.label,
                     zona: v.zona,
-                    lat: v.lat,
-                    lng: v.lng,
+                    lat: v.activeLat,
+                    lng: v.activeLng,
                     idx
                 },
                 geometry: {
                     type: 'Polygon',
-                    coordinates: makeRect(v.lng, v.lat, 520, 440, 0)
+                    coordinates: makeRect(v.activeLng, v.activeLat, 520, 440, 0)
                 }
             }));
 
             const adminCentroids = {
                 type: 'FeatureCollection',
-                features: VILLAGES_12.map(v => ({
+                features: verifiedVillages.map(v => ({
                     type: 'Feature',
                     properties: {
                         nama: v.nama,
@@ -1016,14 +1117,14 @@
                     },
                     geometry: {
                         type: 'Point',
-                        coordinates: [v.lng, v.lat]
+                        coordinates: [v.activeLng, v.activeLat]
                     }
                 }))
             };
 
-            // Rumah Warga 3D Merata di Seluruh 12 Desa/Kelurahan
+            // Rumah Warga 3D Merata di Desa/Kelurahan yang Koordinatnya Sudah Ada
             const residentialFeatures = [];
-            VILLAGES_12.forEach((v, vIdx) => {
+            verifiedVillages.forEach((v, vIdx) => {
                 const rows = 5;
                 const cols = 6;
                 for (let r = 0; r < rows; r++) {
@@ -1031,7 +1132,7 @@
                         if ((r === 2 && c === 2) || (r === 1 && c === 4)) continue;
                         const eastM = (c - (cols - 1) / 2) * 82 + (rand() - 0.5) * 14;
                         const northM = (r - (rows - 1) / 2) * 72 + (rand() - 0.5) * 12;
-                        const [bLng, bLat] = offsetLngLat(v.lng, v.lat, eastM, northM);
+                        const [bLng, bLat] = offsetLngLat(v.activeLng, v.activeLat, eastM, northM);
                         const w = 13 + rand() * 8;
                         const h = 10 + rand() * 7;
                         const baseHeight = Number((5.2 + rand() * 5.8).toFixed(1));
@@ -1221,8 +1322,8 @@
         // 5. STATE APLIKASI & UI
         // =====================================================================
         const DEFAULT_VIEW = {
-            center: [110.6040, -7.7270],
-            zoom: 14.6,
+            center: [110.5886, -7.7173],
+            zoom: 13.8,
             pitch: 56,
             bearing: -6
         };
@@ -1232,7 +1333,9 @@
             needCategory: 'ALL',
             hakFilter: 'ALL',
             selectedPlaceId: null,
+            selectedVillageId: null,
             pickCoordMode: false,
+            pickVillageCoordMode: false,
             heightScale: 1.4,
             basemap: 'satellite',
             orbitActive: false,
@@ -1557,8 +1660,12 @@
         }
 
         function refreshGeoSources() {
+            syncVillagesState();
+            syncAllPlaceCoords();
             geoData = buildGeoData();
             if (map && mapReady) {
+                if (map.getSource('admin')) map.getSource('admin').setData(geoData.admin);
+                if (map.getSource('adminCentroids')) map.getSource('adminCentroids').setData(geoData.adminCentroids);
                 if (map.getSource('landmarks')) map.getSource('landmarks').setData(geoData.landmarks);
                 if (map.getSource('residential')) map.getSource('residential').setData(geoData.residential);
                 if (map.getSource('parcels')) map.getSource('parcels').setData(geoData.parcels);
@@ -1754,6 +1861,22 @@
                 });
 
                 map.on('click', (e) => {
+                    if (state.pickVillageCoordMode && state.selectedVillageId) {
+                        const vil = VILLAGES_12.find(v => v.id === state.selectedVillageId);
+                        if (vil) {
+                            const newLat = Number(e.lngLat.lat.toFixed(6));
+                            const newLng = Number(e.lngLat.lng.toFixed(6));
+                            userVillageCoords[vil.id] = { lat: newLat, lng: newLng };
+                            saveUserVillageCoords();
+                            state.pickVillageCoordMode = false;
+                            refreshGeoSources();
+                            renderVillages12();
+                            selectVillage(vil.id, false);
+                            showToast(`Koordinat ${vil.nama} disimpan & disinkronkan`);
+                        }
+                        return;
+                    }
+
                     if (state.pickCoordMode && state.selectedPlaceId) {
                         const place = importantPlaces.find(x => x.id === state.selectedPlaceId);
                         if (place) {
@@ -1825,7 +1948,7 @@
             if (!map) return;
             if (activePopup) activePopup.remove();
 
-            const hasCoords = typeof props.lat === 'number' && typeof props.lng === 'number' && !Number.isNaN(props.lat) && !Number.isNaN(props.lng);
+            const hasCoords = hasValidCoord(props.lat, props.lng);
             const gmapsSearch = hasCoords ? getGoogleMapsSearchUrl(props.lat, props.lng, props.nama || '') : '';
             const gmapsDir = hasCoords ? getGoogleMapsDirectionsUrl(props.lat, props.lng) : '';
 
@@ -1838,17 +1961,9 @@
                         Rute
                     </a>
                 </div>
-            ` : '';
-
-            const html = `
-                <div class="p-3.5 space-y-1.5">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">${props.kategori || 'Informasi Spasial'}</div>
-                    <div class="text-sm font-bold text-white leading-snug">${props.nama || '-'}</div>
-                    <div class="text-[11px] text-slate-300">Desa/Kel. <strong class="text-cyan-200">${props.desa || '-'}</strong></div>
-                    ${props.alamat ? `<div class="text-[11px] text-slate-400 leading-relaxed">${props.alamat}</div>` : ''}
-                    ${hasCoords ? `<div class="text-[10px] font-mono text-slate-400">${Number(props.lat).toFixed(6)}, ${Number(props.lng).toFixed(6)}</div>` : ''}
-                    ${props.jam ? `<div class="text-[10.5px] text-amber-300/90">${props.jam}</div>` : ''}
-                    ${gmapsButtons}
+            ` : `
+                <div class="text-[10.5px] text-amber-300 pt-1.5 mt-1.5 border-t border-slate-800">
+                    Koordinat belum terverifikasi — tautan Google Maps aktif setelah titik diinput/dipin.
                 </div>
             `;
             activePopup = new maplibregl.Popup({ offset: 12 }).setLngLat(lngLat).setHTML(html).addTo(map);
@@ -1946,13 +2061,13 @@
                     <div class="text-[11px] text-amber-300/90">${place.jam}</div>
                     <div class="flex items-center justify-between gap-2 text-[10.5px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">
                         <span>Lat: ${place.lat.toFixed(6)} &bull; Lon: ${place.lng.toFixed(6)}</span>
-                        <span class="text-[9.5px] font-sans ${place.isCalibrated ? 'text-emerald-300' : 'text-slate-400'}">${place.isCalibrated ? 'Terkalibrasi' : 'Koordinat Aktif'}</span>
+                        <span class="text-[9.5px] font-sans ${place.isCalibrated ? 'text-emerald-300' : 'text-amber-300'}">${place.coordStatusLabel || 'Koordinat Aktif'}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
-                        <a href="${gmapsSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-semibold text-center transition">
+                        <a href="${gmapsSearch}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-semibold text-center transition">
                             Buka di Google Maps
                         </a>
-                        <a href="${gmapsDirUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[11px] font-semibold text-center transition">
+                        <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-[11px] font-semibold text-center transition">
                             Rute Google Maps
                         </a>
                     </div>
@@ -2083,36 +2198,136 @@
         // =====================================================================
         // 10. 12 DESA/KELURAHAN, PENCARIAN & KALIBRASI KOORDINAT
         // =====================================================================
+        function selectVillage(villageId, shouldFly = true) {
+            const v = VILLAGES_12.find(item => item.id === villageId);
+            if (!v) return;
+
+            state.selectedVillageId = v.id;
+            document.getElementById('coordEditorBox').classList.add('hidden');
+            document.getElementById('villageCoordBox').classList.remove('hidden');
+            document.getElementById('villageCoordTitle').textContent = v.label;
+
+            const statusEl = document.getElementById('villageStatusBadge');
+            const infoEl = document.getElementById('villageCoordInfo');
+            const latInp = document.getElementById('villageLatInput');
+            const lngInp = document.getElementById('villageLngInput');
+
+            const valid = hasValidCoord(v.activeLat, v.activeLng);
+            if (!valid) {
+                statusEl.textContent = 'Belum terverifikasi';
+                statusEl.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200';
+                infoEl.innerHTML = `
+                    <div class="text-rose-200 font-semibold">Koordinat ${v.nama}: Belum terverifikasi</div>
+                    <div class="text-slate-400 mt-0.5">Tidak menggunakan koordinat tebakan/karangan. Masukkan koordinat resmi secara manual atau klik <strong>Pin di Peta</strong> untuk mengaktifkan navigasi Google Maps.</div>
+                `;
+                latInp.value = '';
+                lngInp.value = '';
+            } else {
+                const badgeText = v.isUserEntered
+                    ? 'Diinput Pengguna'
+                    : (v.status === 'provisional' ? 'Provisional (*)' : 'Terverifikasi');
+                statusEl.textContent = badgeText;
+                statusEl.className = v.status === 'provisional' && !v.isUserEntered
+                    ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200'
+                    : 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+
+                const gmapsSearch = getGoogleMapsSearchUrl(v.activeLat, v.activeLng, v.label);
+                const gmapsDir = getGoogleMapsDirectionsUrl(v.activeLat, v.activeLng);
+                infoEl.innerHTML = `
+                    <div class="font-mono text-cyan-300">Lat: ${v.activeLat.toFixed(6)} &bull; Lon: ${v.activeLng.toFixed(6)}</div>
+                    <div class="text-[10.5px] text-slate-400 mt-0.5">${v.note}</div>
+                    <div class="flex gap-1.5 mt-2">
+                        <a href="${gmapsSearch}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1 px-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-semibold text-center">
+                            Google Maps
+                        </a>
+                        <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-semibold text-center">
+                            Rute
+                        </a>
+                    </div>
+                `;
+                latInp.value = v.activeLat.toFixed(6);
+                lngInp.value = v.activeLng.toFixed(6);
+
+                if (shouldFly) {
+                    flyToLocation(v.activeLng, v.activeLat, 15.4, 56, -6);
+                }
+            }
+        }
+
         function renderVillages12() {
             const grid = document.getElementById('villageGrid');
-            grid.innerHTML = VILLAGES_12.map(v => `
-                <button type="button" data-village-id="${v.id}" class="village-btn text-left px-2.5 py-2 rounded-xl bg-surface-850/85 hover:bg-surface-800 border border-slate-800 hover:border-cyan-500/40 transition cursor-pointer">
-                    <div class="text-[11px] font-bold text-white truncate">${v.nama}</div>
-                    <div class="text-[9.5px] text-slate-400 truncate">${v.zona}</div>
-                </button>
-            `).join('');
+            grid.innerHTML = VILLAGES_12.map(v => {
+                const valid = hasValidCoord(v.activeLat, v.activeLng);
+                const isSelected = state.selectedVillageId === v.id;
+                const statusText = !valid
+                    ? 'Belum terverifikasi'
+                    : (v.isUserEntered ? 'Tersimpan' : v.note);
+                const statusColor = !valid
+                    ? 'text-rose-300'
+                    : (v.status === 'provisional' && !v.isUserEntered ? 'text-amber-300' : 'text-emerald-300');
+
+                return `
+                    <button type="button" data-village-id="${v.id}" class="village-btn text-left px-2.5 py-2 rounded-xl border transition cursor-pointer ${
+                        isSelected
+                            ? 'bg-cyan-500/15 border-cyan-400/60'
+                            : 'bg-surface-850/85 hover:bg-surface-800 border-slate-800 hover:border-cyan-500/40'
+                    }">
+                        <div class="text-[11px] font-bold text-white truncate">${v.nama}${v.status === 'provisional' && !v.isUserEntered ? '*' : ''}</div>
+                        <div class="text-[9.5px] ${statusColor} truncate mt-0.5">${statusText}</div>
+                    </button>
+                `;
+            }).join('');
 
             grid.querySelectorAll('.village-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const v = VILLAGES_12.find(item => item.id === btn.dataset.villageId);
-                    if (!v) return;
-                    document.getElementById('coordEditorBox').classList.add('hidden');
-                    document.getElementById('inspectorBadge').textContent = v.nama;
-                    const gmapsUrl = getGoogleMapsSearchUrl(v.lat, v.lng, v.label);
-                    document.getElementById('inspectorContent').innerHTML = `
-                        <div class="font-bold text-white">${v.label}</div>
-                        <div class="text-[11px] text-cyan-300">${v.zona} &bull; Kec. Klaten Selatan</div>
-                        <div class="text-[10.5px] font-mono text-slate-400 mt-1">Lat: ${v.lat.toFixed(6)}, Lon: ${v.lng.toFixed(6)}</div>
-                        <div class="mt-2">
-                            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block py-1 px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-semibold">
-                                Buka di Google Maps
-                            </a>
-                        </div>
-                    `;
-                    flyToLocation(v.lng, v.lat, 15.6, 56, -6);
+                    selectVillage(btn.dataset.villageId, true);
                 });
             });
         }
+
+        document.getElementById('btnPickVillageOnMap').addEventListener('click', () => {
+            if (!state.selectedVillageId) return;
+            state.pickVillageCoordMode = !state.pickVillageCoordMode;
+            showToast(state.pickVillageCoordMode
+                ? 'Klik lokasi desa pada peta untuk menyematkan koordinat'
+                : 'Mode semat koordinat desa dibatalkan');
+        });
+
+        document.getElementById('btnSaveVillageCoord').addEventListener('click', () => {
+            if (!state.selectedVillageId) return;
+            const vil = VILLAGES_12.find(v => v.id === state.selectedVillageId);
+            const latVal = parseFloat(document.getElementById('villageLatInput').value);
+            const lngVal = parseFloat(document.getElementById('villageLngInput').value);
+            if (!vil || Number.isNaN(latVal) || Number.isNaN(lngVal)) {
+                showToast('Masukkan angka Latitude dan Longitude yang valid');
+                return;
+            }
+            userVillageCoords[vil.id] = {
+                lat: Number(latVal.toFixed(6)),
+                lng: Number(lngVal.toFixed(6))
+            };
+            saveUserVillageCoords();
+            refreshGeoSources();
+            renderVillages12();
+            selectVillage(vil.id, true);
+            showToast(`Koordinat ${vil.nama} berhasil disimpan`);
+        });
+
+        document.getElementById('btnClearVillageCoord').addEventListener('click', () => {
+            if (!state.selectedVillageId) return;
+            const vil = VILLAGES_12.find(v => v.id === state.selectedVillageId);
+            if (!vil) return;
+            delete userVillageCoords[vil.id];
+            if (!hasValidCoord(vil.lat, vil.lng)) {
+                vil.activeLat = null;
+                vil.activeLng = null;
+            }
+            saveUserVillageCoords();
+            refreshGeoSources();
+            renderVillages12();
+            selectVillage(vil.id, false);
+            showToast(`Data koordinat tambahan ${vil.nama} dikosongkan`);
+        });
 
         function setupSearch() {
             const input = document.getElementById('searchBox');
@@ -2130,8 +2345,17 @@
 
                 const matches = [];
                 VILLAGES_12.forEach(v => {
-                    if (v.nama.toLowerCase().includes(q) || v.zona.toLowerCase().includes(q)) {
-                        matches.push({ tag: 'Desa/Kel', title: v.label, sub: v.zona, lng: v.lng, lat: v.lat, zoom: 15.6 });
+                    if (v.nama.toLowerCase().includes(q) || v.note.toLowerCase().includes(q)) {
+                        const valid = hasValidCoord(v.activeLat, v.activeLng);
+                        matches.push({
+                            tag: valid ? 'Desa/Kel' : 'Belum Terverifikasi',
+                            title: v.label,
+                            sub: valid ? `${v.activeLat.toFixed(6)}, ${v.activeLng.toFixed(6)} (${v.note})` : 'Belum terverifikasi — klik untuk input koordinat',
+                            lng: valid ? v.activeLng : null,
+                            lat: valid ? v.activeLat : null,
+                            zoom: 15.4,
+                            villageId: v.id
+                        });
                     }
                 });
                 importantPlaces.forEach(p => {
@@ -2166,9 +2390,12 @@
                     btn.addEventListener('click', () => {
                         const chosen = matches[Number(btn.dataset.idx)];
                         if (!chosen) return;
+                        if (chosen.villageId) selectVillage(chosen.villageId, false);
                         if (chosen.placeId) selectPlace(chosen.placeId, false);
                         if (chosen.parcel) showParcelInspector(chosen.parcel);
-                        flyToLocation(chosen.lng, chosen.lat, chosen.zoom, 60, -6);
+                        if (hasValidCoord(chosen.lat, chosen.lng)) {
+                            flyToLocation(chosen.lng, chosen.lat, chosen.zoom, 60, -6);
+                        }
                         resultsBox.classList.add('hidden');
                     });
                 });
@@ -2228,26 +2455,82 @@
         });
 
         document.getElementById('btnExportCoordsJson').addEventListener('click', () => {
-            const payload = importantPlaces.map(p => ({
-                id: p.id,
-                nama: p.nama,
-                kategori: p.kategori,
-                desa: p.desa,
-                lat: Number(p.lat.toFixed(6)),
-                lng: Number(p.lng.toFixed(6)),
-                googleMapsSearch: getGoogleMapsSearchUrl(p.lat, p.lng, p.nama),
-                googleMapsDirections: getGoogleMapsDirectionsUrl(p.lat, p.lng)
-            }));
+            const payload = {
+                kecamatan: 'Klaten Selatan',
+                kabupaten: 'Klaten',
+                villages12: VILLAGES_12.map(v => ({
+                    id: v.id,
+                    nama: v.nama,
+                    status: v.isUserEntered ? 'user_entered' : v.status,
+                    verified: hasValidCoord(v.activeLat, v.activeLng),
+                    lat: hasValidCoord(v.activeLat, v.activeLng) ? Number(v.activeLat.toFixed(6)) : null,
+                    lng: hasValidCoord(v.activeLat, v.activeLng) ? Number(v.activeLng.toFixed(6)) : null
+                })),
+                places: importantPlaces.map(p => ({
+                    id: p.id,
+                    nama: p.nama,
+                    kategori: p.kategori,
+                    desa: p.desa,
+                    lat: Number(p.lat.toFixed(6)),
+                    lng: Number(p.lng.toFixed(6)),
+                    googleMapsSearch: getGoogleMapsSearchUrl(p.lat, p.lng, p.nama),
+                    googleMapsDirections: getGoogleMapsDirectionsUrl(p.lat, p.lng)
+                }))
+            };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'koordinat-klaten-selatan.json';
+            a.download = 'klaten-selatan-gis.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('JSON koordinat diunduh');
+            showToast('JSON GIS (Desa & Tempat Penting) diunduh');
+        });
+
+        document.getElementById('btnExportCoordsCsv').addEventListener('click', () => {
+            const escCsv = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+            const rows = [
+                ['tipe_fitur', 'id', 'nama', 'desa_kelurahan', 'status_verifikasi', 'latitude', 'longitude'].join(',')
+            ];
+
+            VILLAGES_12.forEach(v => {
+                const valid = hasValidCoord(v.activeLat, v.activeLng);
+                const st = !valid ? 'Belum terverifikasi' : (v.isUserEntered ? 'Diinput Pengguna' : v.note);
+                rows.push([
+                    escCsv('desa_kelurahan'),
+                    escCsv(v.id),
+                    escCsv(v.nama),
+                    escCsv(v.nama),
+                    escCsv(st),
+                    valid ? v.activeLat.toFixed(6) : '',
+                    valid ? v.activeLng.toFixed(6) : ''
+                ].join(','));
+            });
+
+            importantPlaces.forEach(p => {
+                rows.push([
+                    escCsv(p.kategori),
+                    escCsv(p.id),
+                    escCsv(p.nama),
+                    escCsv(p.desa),
+                    escCsv(p.coordStatusLabel || 'Koordinat Aktif'),
+                    p.lat.toFixed(6),
+                    p.lng.toFixed(6)
+                ].join(','));
+            });
+
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'klaten-selatan-qgis-arcgis.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV siap impor ke QGIS / ArcGIS diunduh');
         });
 
         document.getElementById('btnImportCoordsJson').addEventListener('click', () => {
@@ -2260,11 +2543,13 @@
             const reader = new FileReader();
             reader.onload = () => {
                 try {
-                    const parsed = JSON.parse(String(reader.result || '[]'));
-                    const arr = Array.isArray(parsed) ? parsed : (parsed.places || []);
+                    const parsed = JSON.parse(String(reader.result || '{}'));
+                    const placeArr = Array.isArray(parsed) ? parsed : (parsed.places || []);
+                    const villageArr = Array.isArray(parsed.villages12) ? parsed.villages12 : [];
+
                     let count = 0;
-                    arr.forEach(item => {
-                        if (item && item.id && typeof item.lat === 'number' && typeof item.lng === 'number' && !Number.isNaN(item.lat) && !Number.isNaN(item.lng)) {
+                    placeArr.forEach(item => {
+                        if (item && item.id && hasValidCoord(item.lat, item.lng)) {
                             savedCoords[item.id] = {
                                 lat: Number(item.lat.toFixed(6)),
                                 lng: Number(item.lng.toFixed(6))
@@ -2272,11 +2557,23 @@
                             count++;
                         }
                     });
+                    villageArr.forEach(item => {
+                        if (item && item.id && hasValidCoord(item.lat, item.lng)) {
+                            userVillageCoords[item.id] = {
+                                lat: Number(item.lat.toFixed(6)),
+                                lng: Number(item.lng.toFixed(6))
+                            };
+                            count++;
+                        }
+                    });
+
                     saveCoordsToStorage();
-                    syncAllPlaceCoords();
+                    saveUserVillageCoords();
                     refreshGeoSources();
                     renderNeedsList();
+                    renderVillages12();
                     if (state.selectedPlaceId) selectPlace(state.selectedPlaceId, false);
+                    if (state.selectedVillageId) selectVillage(state.selectedVillageId, false);
                     showToast(`${count} titik koordinat diimpor`);
                 } catch (err) {
                     showToast('Format file JSON tidak valid');
