@@ -59,10 +59,10 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            background: #060a12;
+            background: #070e1a;
         }
 
-        /* Renderer 2.5D/3D interaktif bawaan jika MapLibre/tile/WebGL terblokir atau kosong di GitHub Pages */
+        /* Kanvas 3D Interaktif bawaan agar peta selalu tergambar jelas dan tidak pernah hitam kosong */
         #fallbackCanvas {
             position: absolute;
             inset: 0;
@@ -70,7 +70,7 @@
             height: 100%;
             display: none;
             z-index: 5;
-            background: #060a12;
+            background: #070e1a;
             touch-action: none;
         }
 
@@ -640,7 +640,9 @@
     </div>
 
     <script>
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
 
         // =====================================================================
         // 1. 12 DESA / KELURAHAN KECAMATAN KLATEN SELATAN (KOORDINAT PENGGUNA)
@@ -818,7 +820,6 @@
         }
 
         const importantPlaces = [
-            // Pemerintahan
             { id: "POI-PEM-01", nama: "Kantor Kecamatan Klaten Selatan", kategori: "Pemerintahan & Layanan", alamat: "Jl. Dr. Soeradji Tirtonegoro No.136, Jetis, Kec. Klaten Selatan", jam: "Senin–Kamis 07.15–15.30, Jumat 07.15–11.00", desa: "Jetis", dx: -22, dy: 14, w: 36, h: 24, tinggi: 20, warna: "#8b5cf6", photoUrl: "" },
             { id: "POI-PEM-02", nama: "KUA Kecamatan Klaten Selatan", kategori: "Pemerintahan & Layanan", alamat: "Jl. Cokroningrat No.99, Jetis, Kec. Klaten Selatan", jam: "Senin–Kamis 07.30–16.00, Jumat 07.30–16.30", desa: "Jetis", dx: 26, dy: -16, w: 30, h: 22, tinggi: 17, warna: "#8b5cf6", photoUrl: "" },
             { id: "POI-PEM-03", nama: "Kelurahan Gayamprit", kategori: "Pemerintahan & Layanan", alamat: "Jl. Rinjani No.4, Gayamprit, Kec. Klaten Selatan", jam: "Senin–Kamis 07.30–14.00, Jumat 07.30–11.00", desa: "Gayamprit", dx: -16, dy: 12, w: 30, h: 22, tinggi: 17, warna: "#8b5cf6", photoUrl: "" },
@@ -826,14 +827,11 @@
             { id: "POI-PEM-05", nama: "Balai Desa Trunuh", kategori: "Pemerintahan & Layanan", alamat: "Gadingan, Trunuh, Kec. Klaten Selatan", jam: "Senin–Jumat (Jam Pelayanan Desa)", desa: "Trunuh", dx: 0, dy: 10, w: 32, h: 22, tinggi: 17, warna: "#8b5cf6", photoUrl: "" },
             { id: "POI-PEM-06", nama: "Balai Desa Merbung", kategori: "Pemerintahan & Layanan", alamat: "Jl. Pusponjolo, Merbung, Kec. Klaten Selatan", jam: "Senin–Jumat 07.00–16.00", desa: "Merbung", dx: 0, dy: 10, w: 32, h: 22, tinggi: 17, warna: "#8b5cf6", photoUrl: "" },
 
-            // Kesehatan
             { id: "POI-KES-01", nama: "Puskesmas Klaten Selatan", kategori: "Kesehatan", alamat: "Danguran, Kec. Klaten Selatan", jam: "Senin–Kamis & Sabtu 07.30–12.00, Jumat 07.30–11.00", desa: "Danguran", dx: 28, dy: -14, w: 38, h: 26, tinggi: 21.5, warna: "#06b6d4", photoUrl: "" },
 
-            // Keamanan
             { id: "POI-KAM-01", nama: "Polsek Klaten Selatan", kategori: "Keamanan", alamat: "Jl. Mpu Sedah No.258, Sumberejo, Kec. Klaten Selatan", jam: "Layanan Keamanan & Kepolisian", desa: "Sumberejo", dx: -18, dy: 12, w: 34, h: 24, tinggi: 18.5, warna: "#6366f1", photoUrl: "" },
             { id: "POI-KAM-02", nama: "Koramil Klaten Selatan", kategori: "Keamanan", alamat: "Jl. Dr. Soeradji Tirtonegoro No.207, Trunuh, Kec. Klaten Selatan", jam: "Buka 24 Jam Setiap Hari", desa: "Trunuh", dx: 28, dy: -14, w: 34, h: 24, tinggi: 18.5, warna: "#6366f1", photoUrl: "" },
 
-            // Pendidikan (SD, SMP, SMA)
             { id: "POI-PDD-01", nama: "SDN 1 Glodogan", kategori: "Pendidikan", alamat: "Magersari, Glodogan, Kec. Klaten Selatan", jam: "Senin–Sabtu 07.00–12.00", desa: "Glodogan", dx: -20, dy: 10, w: 34, h: 22, tinggi: 16, warna: "#10b981", photoUrl: "" },
             { id: "POI-PDD-02", nama: "SMPN 2 Klaten", kategori: "Pendidikan", alamat: "Gayamprit, Kec. Klaten Selatan", jam: "Senin–Sabtu 06.00–16.00", desa: "Gayamprit", dx: 26, dy: -14, w: 38, h: 24, tinggi: 18, warna: "#10b981", photoUrl: "" },
             { id: "POI-PDD-03", nama: "SMP Muhammadiyah 1 Klaten", kategori: "Pendidikan", alamat: "Jl. Pemuda Sel. No.78, Tegalyoso, Kec. Klaten Selatan", jam: "Senin–Sabtu (Jam Kegiatan Sekolah)", desa: "Tegalyoso", dx: 0, dy: 8, w: 38, h: 24, tinggi: 18, warna: "#10b981", photoUrl: "" },
@@ -841,11 +839,9 @@
             { id: "POI-PDD-05", nama: "SMAN 2 Klaten", kategori: "Pendidikan", alamat: "Gadingan, Trunuh, Kec. Klaten Selatan", jam: "Senin–Sabtu 06.00–17.00", desa: "Trunuh", dx: -28, dy: -16, w: 42, h: 26, tinggi: 20.5, warna: "#10b981", photoUrl: "" },
             { id: "POI-PDD-06", nama: "SMA Kartika", kategori: "Pendidikan", alamat: "Gadingan, Trunuh, Kec. Klaten Selatan", jam: "Senin–Sabtu (Jam Kegiatan Sekolah)", desa: "Trunuh", dx: 26, dy: 16, w: 36, h: 22, tinggi: 17.5, warna: "#10b981", photoUrl: "" },
 
-            // SPBU
             { id: "POI-SPBU-01", nama: "SPBU Merbung", kategori: "SPBU", alamat: "Jl. Kartini, Merbung, Kec. Klaten Selatan", jam: "Buka 24 Jam Setiap Hari", desa: "Merbung", dx: 26, dy: -14, w: 36, h: 22, tinggi: 15.5, warna: "#f59e0b", photoUrl: "" },
             { id: "POI-SPBU-02", nama: "SPBU Danguran", kategori: "SPBU", alamat: "Jl. Jend. Ahmad Yani, Danguran, Kec. Klaten Selatan", jam: "Buka 24 Jam Setiap Hari", desa: "Danguran", dx: -26, dy: -16, w: 36, h: 22, tinggi: 15.5, warna: "#f59e0b", photoUrl: "" },
 
-            // Lapangan
             { id: "POI-LAP-01", nama: "Lapangan Sumberejo", kategori: "Lapangan", alamat: "Jl. Ki Pandanaran No.17, Sumberejo, Kec. Klaten Selatan", jam: "Terbuka Untuk Warga", desa: "Sumberejo", dx: 24, dy: -14, w: 46, h: 32, tinggi: 11.5, warna: "#ec4899", photoUrl: "" },
             { id: "POI-LAP-02", nama: "Lapangan PSG Glodogan", kategori: "Lapangan", alamat: "Magersari, Glodogan, Kec. Klaten Selatan", jam: "Buka 24 Jam Setiap Hari", desa: "Glodogan", dx: 26, dy: -12, w: 46, h: 32, tinggi: 11.5, warna: "#ec4899", photoUrl: "" }
         ];
@@ -1166,7 +1162,7 @@
         }
 
         // =====================================================================
-        // 6. RENDERER 2.5D/3D INTERAKTIF BAWAAN (ANTI LAYAR HITAM / KOSONG)
+        // 6. RENDERER 3D INTERAKTIF BAWAAN (ANTI LAYAR HITAM / KOSONG)
         // =====================================================================
         let fallbackMode = false;
         let fbState = {
@@ -1182,7 +1178,7 @@
             const sub = document.getElementById('rendererSubtitle');
             if (isFallback) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-                sub.textContent = 'Renderer 3D Interaktif Aktif • 12 Desa/Kel • Sinkron GMaps';
+                sub.textContent = 'Peta & Bangunan 3D Aktif • 12 Desa/Kel • Sinkron GMaps';
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0';
                 sub.textContent = '12 Desa/Kel • Bangunan 3D • Sinkron Google Maps';
@@ -1229,9 +1225,7 @@
 
             return {
                 x: (w / 2 + dx) * dpr,
-                y: (h / 2 + dy - lift) * dpr,
-                pxX: w / 2 + dx,
-                pxY: h / 2 + dy - lift
+                y: (h / 2 + dy - lift) * dpr
             };
         }
 
@@ -1258,13 +1252,19 @@
             const dpr = window.devicePixelRatio || 1;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Latar polos gelap konsisten
-            ctx.fillStyle = '#060a12';
+            // Latar basemap gelap kebiruan terstruktur agar kontras terhadap bangunan 3D
+            const bgGrad = ctx.createRadialGradient(
+                canvas.width * 0.5, canvas.height * 0.5, 20 * dpr,
+                canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.7
+            );
+            bgGrad.addColorStop(0, '#0e1b30');
+            bgGrad.addColorStop(1, '#060c18');
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Grid koordinat halus
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-            ctx.lineWidth = 1;
+            // Grid koordinat wilayah
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+            ctx.lineWidth = 1 * dpr;
             const step = 48 * dpr;
             for (let x = 0; x < canvas.width; x += step) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -1276,10 +1276,12 @@
             // Tutupan lahan
             if (state.layersVisible.landcover) {
                 ctx.save();
-                ctx.globalAlpha = Math.max(0.12, state.layersOpacity.landcover * 0.45);
+                ctx.globalAlpha = Math.max(0.22, state.layersOpacity.landcover * 0.65);
                 geoData.landcover.features.forEach(f => {
                     const ring = f.geometry.coordinates[0];
-                    ctx.fillStyle = '#0f172a';
+                    ctx.fillStyle = '#14233b';
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                    ctx.lineWidth = 1 * dpr;
                     ctx.beginPath();
                     ring.forEach(([lng, lat], i) => {
                         const pt = projectFb(lng, lat, 0);
@@ -1287,6 +1289,7 @@
                     });
                     ctx.closePath();
                     ctx.fill();
+                    ctx.stroke();
                 });
                 ctx.restore();
             }
@@ -1297,7 +1300,7 @@
                 ctx.globalAlpha = state.layersOpacity.parcels;
                 LAND_RIGHTS_PARCELS.filter(p => state.hakFilter === 'ALL' || p.hak === state.hakFilter).forEach(p => {
                     const poly = makeRect(p.lng, p.lat, p.w, p.h, 0)[0];
-                    ctx.fillStyle = `${p.warna}33`;
+                    ctx.fillStyle = `${p.warna}38`;
                     ctx.strokeStyle = p.warna;
                     ctx.lineWidth = 1.6 * dpr;
                     ctx.beginPath();
@@ -1312,11 +1315,11 @@
                 ctx.restore();
             }
 
-            // Sungai
+            // Sungai / Irigasi
             if (state.layersVisible.rivers) {
                 ctx.save();
-                ctx.strokeStyle = `rgba(56, 189, 248, ${state.layersOpacity.rivers * 0.7})`;
-                ctx.lineWidth = 3 * dpr;
+                ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0.35, state.layersOpacity.rivers * 0.85)})`;
+                ctx.lineWidth = 3.2 * dpr;
                 geoData.rivers.features.forEach(f => {
                     ctx.beginPath();
                     f.geometry.coordinates.forEach(([lng, lat], i) => {
@@ -1328,11 +1331,11 @@
                 ctx.restore();
             }
 
-            // Jaringan jalan
+            // Jaringan jalan utama & penghubung desa
             if (state.layersVisible.roads) {
                 ctx.save();
-                ctx.strokeStyle = `rgba(250, 204, 21, ${state.layersOpacity.roads * 0.65})`;
-                ctx.lineWidth = 2.5 * dpr;
+                ctx.strokeStyle = `rgba(250, 204, 21, ${Math.max(0.35, state.layersOpacity.roads * 0.78)})`;
+                ctx.lineWidth = 2.6 * dpr;
                 geoData.roads.features.forEach(f => {
                     ctx.beginPath();
                     f.geometry.coordinates.forEach(([lng, lat], i) => {
@@ -1347,7 +1350,7 @@
             // Batas 12 Desa/Kelurahan terverifikasi
             if (state.layersVisible.admin) {
                 ctx.save();
-                ctx.strokeStyle = `rgba(56, 189, 248, ${state.layersOpacity.admin * 0.65})`;
+                ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0.35, state.layersOpacity.admin * 0.78)})`;
                 ctx.setLineDash([6 * dpr, 4 * dpr]);
                 ctx.lineWidth = 1.6 * dpr;
                 geoData.admin.features.forEach(f => {
@@ -1366,7 +1369,7 @@
             // Rumah Warga 3D
             if (state.layersVisible.residential) {
                 ctx.save();
-                ctx.globalAlpha = state.layersOpacity.residential * 0.88;
+                ctx.globalAlpha = Math.max(0.3, state.layersOpacity.residential * 0.92);
                 geoData.residential.features.forEach(f => {
                     const ring = f.geometry.coordinates[0];
                     const h = (f.properties.tinggi || 6) * state.heightScale;
@@ -1377,7 +1380,7 @@
                     topPts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
                     ctx.closePath();
                     ctx.fill();
-                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
                     ctx.lineWidth = 1 * dpr;
                     for (let i = 0; i < basePts.length - 1; i++) {
                         ctx.beginPath();
@@ -1392,7 +1395,7 @@
             // Bangunan Tempat Penting 3D
             if (state.layersVisible.landmarks) {
                 ctx.save();
-                ctx.globalAlpha = state.layersOpacity.landmarks;
+                ctx.globalAlpha = Math.max(0.35, state.layersOpacity.landmarks);
                 geoData.landmarks.features.forEach(f => {
                     const ring = f.geometry.coordinates[0];
                     const h = (f.properties.tinggi || 16) * state.heightScale;
@@ -1404,7 +1407,7 @@
                     ctx.closePath();
                     ctx.fill();
                     ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 1.3 * dpr;
+                    ctx.lineWidth = 1.4 * dpr;
                     ctx.stroke();
                     for (let i = 0; i < basePts.length - 1; i++) {
                         ctx.beginPath();
@@ -1423,7 +1426,7 @@
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#e0f2fe';
                 VILLAGES_12.filter(v => hasValidCoord(v.activeLat, v.activeLng)).forEach(v => {
-                    const pt = projectFb(v.activeLng, v.activeLat, 4);
+                    const pt = projectFb(v.activeLng, v.activeLat, 5);
                     ctx.fillText(v.label, pt.x, pt.y);
                 });
                 ctx.restore();
@@ -1512,7 +1515,6 @@
                     return;
                 }
 
-                // Cek klik pada tempat penting terdekat
                 let nearest = null;
                 let bestDist = Infinity;
                 importantPlaces.forEach(p => {
@@ -1538,7 +1540,7 @@
                 {
                     id: 'base-bg',
                     type: 'background',
-                    paint: { 'background-color': '#060a12' }
+                    paint: { 'background-color': '#08101e' }
                 }
             ];
 
@@ -1946,12 +1948,12 @@
                     }
                 });
 
-                // Guard jika style.load tidak terpicu dalam 2.2 detik (mis. blokir jaringan/CDN di browser)
+                // Guard jika style.load tidak terpicu dalam 1.8 detik agar kanvas tidak pernah hitam kosong
                 setTimeout(() => {
                     if (!mapReady && !fallbackMode) {
                         enableFallbackCanvas(false);
                     }
-                }, 2200);
+                }, 1800);
             } catch (err) {
                 enableFallbackCanvas(false);
             }
@@ -2138,7 +2140,6 @@
                 showToast('Foto lokasi dikembalikan ke bawaan');
             });
 
-            // Sinkronkan ke editor koordinat di tab Kalibrasi & Desa
             document.getElementById('villageCoordBox').classList.add('hidden');
             document.getElementById('inspectorBadge').textContent = place.verifiedBadge || place.desa;
             document.getElementById('inspectorContent').innerHTML = `
@@ -2448,7 +2449,6 @@
             });
         }
 
-        // Kalibrasi koordinat tempat penting
         document.getElementById('btnPickOnMap').addEventListener('click', () => {
             if (!state.selectedPlaceId) return;
             state.pickCoordMode = !state.pickCoordMode;
